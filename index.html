@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Mini Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Variables & Reset ===== */
+  :root {
+    --primary: #2563eb; /* Modern Mavi */
+    --accent: #f43f5e;  /* Modern Rose/Kırmızı */
+    --bg: #f8fafc;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --card-bg: #ffffff;
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  body { background-color: var(--bg); color: var(--text-main); line-height: 1.6; }
+
+  /* ===== Header ===== */
+  header {
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 1.2rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  header h1 { font-weight: 700; font-size: 1.5rem; letter-spacing: -1px; color: var(--primary); }
+  header input {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    width: 250px;
+    outline: none;
+    transition: all 0.2s;
+    background: #f1f5f9;
+  }
+  header input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+  /* ===== Filters ===== */
+  .filters {
+    display: flex;
+    justify-content: center;
+    margin: 2.5rem 0;
+    gap: 0.8rem;
+  }
+  .filters button {
+    padding: 0.6rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: #fff;
+    color: var(--text-muted);
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+  }
+  .filters button:hover, .filters button.active {
+    background-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  /* ===== Products Grid ===== */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+    padding: 0 5% 4rem 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .product-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(0,0,0,0.03);
+    position: relative;
+  }
+  .product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  }
+  .product-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 1rem;
+  }
+  .card-info { padding: 0 8px 8px 8px; text-align: left; }
+  .product-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
+  .product-card .price { font-weight: 700; color: var(--primary); font-size: 1.2rem; margin-bottom: 1rem; }
+  
+  .add-to-cart {
+    width: 100%;
+    padding: 0.8rem;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--text-main);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-to-cart:hover { background-color: var(--primary); }
+
+  /* ===== Modal ===== */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+  .modal.active { opacity: 1; visibility: visible; }
+  .modal-content {
+    background: #fff;
+    border-radius: 24px;
+    width: 90%;
+    max-width: 450px;
+    padding: 2rem;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+  }
+  .modal.active .modal-content { transform: scale(1); }
+  .modal-content img { width: 100%; border-radius: 16px; margin-bottom: 1.5rem; }
+  .close { position: absolute; top: 20px; right: 20px; cursor: pointer; font-size: 1.5rem; color: var(--text-muted); }
+
+  footer { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MiniStore</h1>
+  <input type="text" placeholder="Search products...">
+</header>
+
+<section class="filters">
+  <button class="active" data-category="all">All Items</button>
+  <button data-category="clothes">Clothes</button>
+  <button data-category="electronics">Electronics</button>
+</section>
+
+<section class="products-grid">
+  <div class="product-card" data-category="clothes">
+    <img src="photos/t-shirt.jpg" alt="Shirt">
+    <div class="card-info">
+        <h3>Classic Cotton Shirt</h3>
+        <p class="price">$25.00</p>
+        <button class="add-to-cart">Add to Cart</button>
+    </div>
+  </div>
+  <div class="product-card" data-category="clothes">
+    <img src="photos/ceket.jpg" alt="Jacket">
+    <div class="card-info">
+        <h3>Leather Jacket</h3>
+        <p class="price">$80.00</p>
+        <button class="add-to-cart">Add to Cart</button>
+    </div>
+  </div>
+  <div class="product-card" data-category="electronics">
+    <img src="photos/kulaklık.jpg" alt="Headphones">
+    <div class="card-info">
+        <h3>Pro Headphones</h3>
+        <p class="price">$50.00</p>
+        <button class="add-to-cart">Add to Cart</button>
+    </div>
+  </div>
+  <div class="product-card" data-category="electronics">
+    <img src="photos/kamera.jpg" alt="Camera">
+    <div class="card-info">
+        <h3>Digital Camera V2</h3>
+        <p class="price">$150.00</p>
+        <button class="add-to-cart">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<div id="product-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <img src="" alt="Product">
+    <h3 id="modal-title">Product Name</h3>
+    <p id="modal-desc" style="color: #64748b; margin: 1rem 0;">Premium quality product designed for comfort and durability.</p>
+    <button class="add-to-cart">Add to Cart</button>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 MiniStore Design • Built for Portfolio</p>
+</footer>
+
+<script>
+  // Filter Logic
+  const filterButtons = document.querySelectorAll('.filters button');
+  const products = document.querySelectorAll('.product-card');
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const category = btn.dataset.category;
+      products.forEach(p => {
+        p.style.display = (category === 'all' || p.dataset.category === category) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // Modal Logic
+  const modal = document.getElementById('product-modal');
+  const modalImg = modal.querySelector('img');
+  const modalTitle = document.getElementById('modal-title');
+  const closeModal = modal.querySelector('.close');
+
+  products.forEach(p => {
+    p.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('add-to-cart')) {
+        modal.classList.add('active');
+        modalImg.src = p.querySelector('img').src;
+        modalTitle.textContent = p.querySelector('h3').textContent;
+      }
+    });
+  });
+
+  closeModal.onclick = () => modal.classList.remove('active');
+  window.onclick = (e) => { if(e.target == modal) modal.classList.remove('active'); }
+
+  // Cart Feedback
+  document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const originalText = button.textContent;
+      button.textContent = "✓ Added";
+      button.style.backgroundColor = "#10b981";
+      setTimeout(() => { 
+        button.textContent = originalText;
+        button.style.backgroundColor = ""; 
+      }, 1500);
+    });
+  });
+</script>
+
+</body>
+</html>
